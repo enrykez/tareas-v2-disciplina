@@ -1,4 +1,3 @@
-using System.Text;
 using Microsoft.Extensions.Options;
 
 namespace TareasV2.Infraestructura.Seguridad;
@@ -17,7 +16,7 @@ public sealed class ValidadorOpcionesJwt : IValidateOptions<OpcionesJwt>
                 "Falta la llave JWT (Jwt:Llave). Configúrala con dotnet user-secrets; no hay valor por defecto.");
         }
 
-        var bytes = Encoding.UTF8.GetByteCount(options.Llave);
+        var bytes = OpcionesJwt.CodificacionLlave.GetByteCount(options.Llave);
         return bytes < OpcionesJwt.BytesMinimosLlave
             ? ValidateOptionsResult.Fail(
                 $"La llave JWT mide {bytes} bytes; se requieren al menos {OpcionesJwt.BytesMinimosLlave}.")

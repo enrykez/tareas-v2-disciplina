@@ -19,7 +19,7 @@ internal sealed class RepositorioTareasEnMemoria : IRepositorioTareas
     public Task<IReadOnlyList<Tarea>> ListarPorUsuarioAsync(int usuarioId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Tarea>>(_tareas.Where(t => t.UsuarioId == usuarioId).OrderBy(t => t.Id).ToList());
 
-    public Task<Tarea?> CompletarAsync(int tareaId, int usuarioId, CancellationToken ct = default)
+    public Task<Tarea?> CompletarAsync(int usuarioId, int tareaId, CancellationToken ct = default)
     {
         var tarea = _tareas.FirstOrDefault(t => t.Id == tareaId && t.UsuarioId == usuarioId);
         if (tarea is not null)

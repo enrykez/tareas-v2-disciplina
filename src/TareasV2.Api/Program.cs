@@ -4,8 +4,10 @@ using TareasV2.Infraestructura.Persistencia;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AgregarTareasV2();
-builder.Services.AgregarAutenticacionJwt();
+builder.Services
+    .AgregarDominio()
+    .AgregarPersistenciaMySql()
+    .AgregarAutenticacionJwt();
 // Un cuerpo ausente o mal formado lanza BadHttpRequestException, que ManejoErrores convierte en 400 { "error" }.
 builder.Services.Configure<RouteHandlerOptions>(opciones => opciones.ThrowOnBadRequest = true);
 

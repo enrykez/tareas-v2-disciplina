@@ -9,7 +9,7 @@ namespace TareasV2.Infraestructura.Persistencia;
 /// Tareas en MySQL. Todas las consultas son parametrizadas y filtran por usuario_id,
 /// de modo que un usuario nunca lee ni modifica tareas de otro.
 /// </summary>
-public sealed class RepositorioTareasMySql(string cadenaConexion) : IRepositorioTareas
+public sealed class RepositorioTareasMySql(MySqlDataSource fuente) : IRepositorioTareas
 {
     private const string Columnas = """
         id AS Id, usuario_id AS UsuarioId, title AS Titulo, description AS Descripcion,
@@ -36,7 +36,7 @@ public sealed class RepositorioTareasMySql(string cadenaConexion) : IRepositorio
 
     public async Task<Tarea> CrearAsync(Tarea tarea, CancellationToken ct = default)
     {
-        await using var conexion = new MySqlConnection(cadenaConexion);
+        await using var conexion = fuente.CreateConnection();
         tarea.Id = await conexion.ExecuteScalarAsync<int>(new CommandDefinition(SqlInsertar, new
         {
             tarea.UsuarioId,
@@ -50,16 +50,16 @@ public sealed class RepositorioTareasMySql(string cadenaConexion) : IRepositorio
 
     public async Task<IReadOnlyList<Tarea>> ListarPorUsuarioAsync(int usuarioId, CancellationToken ct = default)
     {
-        await using var conexion = new MySqlConnection(cadenaConexion);
+        await using var conexion = fuente.CreateConnection();
         var filas = await conexion.QueryAsync<FilaTarea>(new CommandDefinition(
             SqlListar, new { UsuarioId = usuarioId }, cancellationToken: ct));
         return filas.Select(ADominio).ToList();
     }
 
-    public async Task<Tarea?> CompletarAsync(int tareaId, int usuarioId, CancellationToken ct = default)
+    public async Task<Tarea?> CompletarAsync(int usuarioId, int tareaId, CancellationToken ct = default)
     {
-        var parametros = new { TareaId = tareaId, UsuarioId = usuarioId };
-        await using var conexion = new MySqlConnection(cadenaConexion);
+        var parametros = new { UsuarioId = usuarioId, TareaId = tareaId };
+        await using var conexion = fuente.CreateConnection();
         await conexion.ExecuteAsync(new CommandDefinition(SqlCompletar, parametros, cancellationToken: ct));
         var fila = await conexion.QuerySingleOrDefaultAsync<FilaTarea>(new CommandDefinition(
             SqlPorId, parametros, cancellationToken: ct));
@@ -77,6 +77,7 @@ public sealed class RepositorioTareasMySql(string cadenaConexion) : IRepositorio
         CreadaEn = DateTime.SpecifyKind(fila.CreadaEn, DateTimeKind.Utc),
     };
 
+    /// <summary>Fila tal como sale de la base; se separa de la entidad para no atar el dominio a Dapper.</summary>
     private sealed class FilaTarea
     {
         public int Id { get; set; }

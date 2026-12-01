@@ -6,7 +6,7 @@ using TareasV2.Dominio.Entidades;
 namespace TareasV2.Infraestructura.Persistencia;
 
 /// <summary>Usuarios en MySQL. Todas las consultas son parametrizadas (@Parametro) vía Dapper.</summary>
-public sealed class RepositorioUsuariosMySql(string cadenaConexion) : IRepositorioUsuarios
+public sealed class RepositorioUsuariosMySql(MySqlDataSource fuente) : IRepositorioUsuarios
 {
     private const string SqlInsertar = """
         INSERT INTO usuarios (username, password_hash) VALUES (@NombreUsuario, @HashContrasena);
@@ -21,7 +21,7 @@ public sealed class RepositorioUsuariosMySql(string cadenaConexion) : IRepositor
 
     public async Task<Usuario?> CrearAsync(string nombreUsuario, string hashContrasena, CancellationToken ct = default)
     {
-        await using var conexion = new MySqlConnection(cadenaConexion);
+        await using var conexion = fuente.CreateConnection();
         try
         {
             var id = await conexion.ExecuteScalarAsync<int>(new CommandDefinition(
@@ -38,7 +38,7 @@ public sealed class RepositorioUsuariosMySql(string cadenaConexion) : IRepositor
 
     public async Task<Usuario?> ObtenerPorNombreAsync(string nombreUsuario, CancellationToken ct = default)
     {
-        await using var conexion = new MySqlConnection(cadenaConexion);
+        await using var conexion = fuente.CreateConnection();
         var fila = await conexion.QuerySingleOrDefaultAsync<FilaUsuario>(new CommandDefinition(
             SqlPorNombre, new { NombreUsuario = nombreUsuario }, cancellationToken: ct));
 

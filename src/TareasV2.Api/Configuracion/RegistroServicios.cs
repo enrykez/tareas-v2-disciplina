@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using MySqlConnector;
 using TareasV2.Dominio.Abstracciones;
 using TareasV2.Dominio.Servicios;
 using TareasV2.Infraestructura.Persistencia;
@@ -10,34 +11,38 @@ namespace TareasV2.Api.Configuracion;
 
 /// <summary>
 /// Raíz de composición. La configuración (cadena de conexión y llave JWT) se lee de forma diferida,
-/// al resolver cada servicio, y no al registrar; así las pruebas pueden sustituirla.
+/// al resolver cada servicio y no al registrarlo; así las pruebas pueden sustituirla.
 /// </summary>
 public static class RegistroServicios
 {
     public const string NombreCadenaConexion = "TareasV2";
 
-    public static IServiceCollection AgregarTareasV2(this IServiceCollection servicios)
+    public static IServiceCollection AgregarDominio(this IServiceCollection servicios)
     {
         servicios.AddSingleton(TimeProvider.System);
-
-        // Persistencia: se registra por interfaz para que las pruebas puedan reemplazarla.
-        servicios.AddSingleton<IRepositorioUsuarios>(sp => new RepositorioUsuariosMySql(CadenaConexion(sp)));
-        servicios.AddSingleton<IRepositorioTareas>(sp => new RepositorioTareasMySql(CadenaConexion(sp)));
-        servicios.AddSingleton<IInicializadorEsquema>(sp => new InicializadorEsquemaMySql(CadenaConexion(sp)));
-
-        // Seguridad.
-        servicios.AddSingleton<IHasherContrasenas, HasherContrasenasIdentity>();
-        servicios.AddSingleton<IGeneradorTokens, GeneradorTokensJwt>();
-
-        // Dominio.
         servicios.AddScoped<ServicioAutenticacion>();
         servicios.AddScoped<ServicioTareas>();
+        return servicios;
+    }
 
+    /// <summary>
+    /// Un único MySqlDataSource (con su pool de conexiones) compartido por repositorios e inicializador.
+    /// Todo se registra por interfaz para que las pruebas lo reemplacen sin tocar MySQL.
+    /// </summary>
+    public static IServiceCollection AgregarPersistenciaMySql(this IServiceCollection servicios)
+    {
+        servicios.AddSingleton(sp => new MySqlDataSource(CadenaConexion(sp.GetRequiredService<IConfiguration>())));
+        servicios.AddSingleton<IRepositorioUsuarios, RepositorioUsuariosMySql>();
+        servicios.AddSingleton<IRepositorioTareas, RepositorioTareasMySql>();
+        servicios.AddSingleton<IInicializadorEsquema, InicializadorEsquemaMySql>();
         return servicios;
     }
 
     public static IServiceCollection AgregarAutenticacionJwt(this IServiceCollection servicios)
     {
+        servicios.AddSingleton<IHasherContrasenas, HasherContrasenasIdentity>();
+        servicios.AddSingleton<IGeneradorTokens, GeneradorTokensJwt>();
+
         // La llave no tiene valor por defecto; si falta o mide menos de 32 bytes la Api no arranca.
         servicios.AddSingleton<IValidateOptions<OpcionesJwt>, ValidadorOpcionesJwt>();
         servicios.AddOptions<OpcionesJwt>()
@@ -59,7 +64,7 @@ public static class RegistroServicios
                     ValidAudience = jwt.Audiencia,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = GeneradorTokensJwt.CrearLlave(jwt),
+                    IssuerSigningKey = jwt.CrearLlaveFirma(),
                     // Solo HS256: evita aceptar tokens con otro algoritmo (confusión de algoritmos).
                     ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
                 };
@@ -69,8 +74,8 @@ public static class RegistroServicios
         return servicios;
     }
 
-    private static string CadenaConexion(IServiceProvider sp) =>
-        sp.GetRequiredService<IConfiguration>().GetConnectionString(NombreCadenaConexion)
+    private static string CadenaConexion(IConfiguration configuracion) =>
+        configuracion.GetConnectionString(NombreCadenaConexion)
         ?? throw new InvalidOperationException(
             $"Falta la cadena de conexión ConnectionStrings:{NombreCadenaConexion}. Configúrala con dotnet user-secrets.");
 }

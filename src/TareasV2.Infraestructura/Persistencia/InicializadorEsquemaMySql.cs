@@ -4,14 +4,13 @@ using MySqlConnector;
 namespace TareasV2.Infraestructura.Persistencia;
 
 /// <summary>Ejecuta el script CREATE TABLE IF NOT EXISTS (db/esquema.sql) al arrancar la Api.</summary>
-public sealed class InicializadorEsquemaMySql(string cadenaConexion) : IInicializadorEsquema
+public sealed class InicializadorEsquemaMySql(MySqlDataSource fuente) : IInicializadorEsquema
 {
     private const string NombreRecurso = "TareasV2.Esquema.sql";
 
     public async Task InicializarAsync(CancellationToken ct = default)
     {
-        await using var conexion = new MySqlConnection(cadenaConexion);
-        await conexion.OpenAsync(ct);
+        await using var conexion = await fuente.OpenConnectionAsync(ct);
         await conexion.ExecuteAsync(new CommandDefinition(LeerScript(), cancellationToken: ct));
     }
 

@@ -39,7 +39,7 @@ public sealed class ServicioTareas(IRepositorioTareas tareas, TimeProvider reloj
     /// Completar una tarea ya completada no es error: se devuelve igual.
     /// </summary>
     public Task<Tarea?> CompletarAsync(int usuarioId, int tareaId, CancellationToken ct = default) =>
-        tareas.CompletarAsync(tareaId, usuarioId, ct);
+        tareas.CompletarAsync(usuarioId, tareaId, ct);
 
     /// <summary>
     /// Trunca a milisegundos, la precisión con la que se guarda en MySQL (DATETIME(3)),

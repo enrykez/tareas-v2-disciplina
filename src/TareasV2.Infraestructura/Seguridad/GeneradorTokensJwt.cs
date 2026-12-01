@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -32,12 +31,7 @@ public sealed class GeneradorTokensJwt(IOptions<OpcionesJwt> opciones, TimeProvi
             IssuedAt = ahora,
             NotBefore = ahora,
             Expires = ahora.AddMinutes(configuracion.MinutosExpiracion),
-            SigningCredentials = new SigningCredentials(CrearLlave(configuracion), SecurityAlgorithms.HmacSha256),
+            SigningCredentials = new SigningCredentials(configuracion.CrearLlaveFirma(), SecurityAlgorithms.HmacSha256),
         });
     }
-
-    /// <summary>Única forma de convertir la llave configurada en llave de firma; la usan el emisor y el validador.</summary>
-    public static SymmetricSecurityKey CrearLlave(OpcionesJwt configuracion) =>
-        new(Encoding.UTF8.GetBytes(configuracion.Llave
-            ?? throw new InvalidOperationException("La llave JWT no está configurada.")));
 }
