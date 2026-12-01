@@ -5,6 +5,7 @@
     <Project Path="src/TareasV2.Infraestructura/TareasV2.Infraestructura.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/TareasV2.Api.Tests/TareasV2.Api.Tests.csproj" />
     <Project Path="tests/TareasV2.Dominio.Tests/TareasV2.Dominio.Tests.csproj" />
     <Project Path="tests/TareasV2.Infraestructura.Tests/TareasV2.Infraestructura.Tests.csproj" />
   </Folder>

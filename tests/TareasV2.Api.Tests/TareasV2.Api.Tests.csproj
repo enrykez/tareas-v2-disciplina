@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- xUnit v3 compila cada proyecto de pruebas como ejecutable. -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TareasV2.Api\TareasV2.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Se reutilizan los repositorios en memoria de las pruebas de dominio en vez de duplicarlos. -->
+    <Compile Include="..\TareasV2.Dominio.Tests\Fakes\RepositorioUsuariosEnMemoria.cs" Link="Fakes\RepositorioUsuariosEnMemoria.cs" />
+    <Compile Include="..\TareasV2.Dominio.Tests\Fakes\RepositorioTareasEnMemoria.cs" Link="Fakes\RepositorioTareasEnMemoria.cs" />
+  </ItemGroup>
+</Project>
