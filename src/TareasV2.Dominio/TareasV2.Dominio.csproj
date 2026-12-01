@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Núcleo sin dependencias externas: reglas del contrato y servicios, probables sin base de datos. -->
+</Project>

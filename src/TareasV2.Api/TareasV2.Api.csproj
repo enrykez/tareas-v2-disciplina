@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Capa HTTP: rutas, DTOs del contrato y autenticación JWT. Los secretos van en user-secrets. -->
+  <PropertyGroup>
+    <UserSecretsId>tareas-v2-api-3f6c1b9e</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TareasV2.Dominio\TareasV2.Dominio.csproj" />
+    <ProjectReference Include="..\TareasV2.Infraestructura\TareasV2.Infraestructura.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
+</Project>

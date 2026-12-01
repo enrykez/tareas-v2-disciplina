@@ -1,2 +1,11 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TareasV2.Api/TareasV2.Api.csproj" />
+    <Project Path="src/TareasV2.Dominio/TareasV2.Dominio.csproj" />
+    <Project Path="src/TareasV2.Infraestructura/TareasV2.Infraestructura.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TareasV2.Dominio.Tests/TareasV2.Dominio.Tests.csproj" />
+    <Project Path="tests/TareasV2.Infraestructura.Tests/TareasV2.Infraestructura.Tests.csproj" />
+  </Folder>
 </Solution>
