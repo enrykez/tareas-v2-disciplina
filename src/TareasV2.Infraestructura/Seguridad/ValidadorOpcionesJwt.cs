@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.Extensions.Options;
 
 namespace TareasV2.Infraestructura.Seguridad;
@@ -8,6 +9,18 @@ namespace TareasV2.Infraestructura.Seguridad;
 /// </summary>
 public sealed class ValidadorOpcionesJwt : IValidateOptions<OpcionesJwt>
 {
-    public ValidateOptionsResult Validate(string? name, OpcionesJwt options) =>
-        throw new NotImplementedException();
+    public ValidateOptionsResult Validate(string? name, OpcionesJwt options)
+    {
+        if (string.IsNullOrWhiteSpace(options.Llave))
+        {
+            return ValidateOptionsResult.Fail(
+                "Falta la llave JWT (Jwt:Llave). Configúrala con dotnet user-secrets; no hay valor por defecto.");
+        }
+
+        var bytes = Encoding.UTF8.GetByteCount(options.Llave);
+        return bytes < OpcionesJwt.BytesMinimosLlave
+            ? ValidateOptionsResult.Fail(
+                $"La llave JWT mide {bytes} bytes; se requieren al menos {OpcionesJwt.BytesMinimosLlave}.")
+            : ValidateOptionsResult.Success;
+    }
 }

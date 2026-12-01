@@ -1,10 +1,27 @@
-// Esqueleto: el registro de servicios, la autenticación JWT y las rutas se agregan
-// en el paso de implementación, después de tener las pruebas en rojo.
+using TareasV2.Api.Configuracion;
+using TareasV2.Api.Endpoints;
+using TareasV2.Infraestructura.Persistencia;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AgregarTareasV2();
+builder.Services.AgregarAutenticacionJwt();
+// Un cuerpo ausente o mal formado lanza BadHttpRequestException, que ManejoErrores convierte en 400 { "error" }.
+builder.Services.Configure<RouteHandlerOptions>(opciones => opciones.ThrowOnBadRequest = true);
 
 var app = builder.Build();
 
-app.Run();
+app.UseExceptionHandler(ManejoErrores.Configurar);
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapearAuth();
+app.MapearTareas();
+
+// Crea las tablas si no existen antes de aceptar peticiones.
+await app.Services.GetRequiredService<IInicializadorEsquema>().InicializarAsync();
+
+await app.RunAsync();
 
 /// <summary>Visible para WebApplicationFactory en las pruebas del contrato HTTP.</summary>
 public partial class Program;

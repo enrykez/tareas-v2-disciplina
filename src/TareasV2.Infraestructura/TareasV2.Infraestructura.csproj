@@ -10,4 +10,8 @@
     <PackageReference Include="Microsoft.Extensions.Options" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- db/esquema.sql es la única fuente del esquema: se embebe para que la Api lo ejecute al arrancar. -->
+    <EmbeddedResource Include="..\..\db\esquema.sql" LogicalName="TareasV2.Esquema.sql" Link="Persistencia\esquema.sql" />
+  </ItemGroup>
 </Project>

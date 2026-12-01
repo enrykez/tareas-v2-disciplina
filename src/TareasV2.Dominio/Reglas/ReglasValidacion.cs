@@ -13,13 +13,28 @@ public static class ReglasValidacion
 
     /// <summary>Usuario de 3 a 30 caracteres. La longitud se cuenta tal cual llega, sin recortar espacios.</summary>
     public static string? ValidarNombreUsuario(string? nombreUsuario) =>
-        throw new NotImplementedException();
+        nombreUsuario is null
+        || nombreUsuario.Length < LongitudMinimaUsuario
+        || nombreUsuario.Length > LongitudMaximaUsuario
+            ? $"El username debe tener entre {LongitudMinimaUsuario} y {LongitudMaximaUsuario} caracteres."
+            : null;
 
     /// <summary>Contraseña de al menos 8 caracteres.</summary>
     public static string? ValidarContrasena(string? contrasena) =>
-        throw new NotImplementedException();
+        contrasena is null || contrasena.Length < LongitudMinimaContrasena
+            ? $"El password debe tener al menos {LongitudMinimaContrasena} caracteres."
+            : null;
 
     /// <summary>Título obligatorio (uno con solo espacios cuenta como vacío) y de máximo 200 caracteres.</summary>
-    public static string? ValidarTitulo(string? titulo) =>
-        throw new NotImplementedException();
+    public static string? ValidarTitulo(string? titulo)
+    {
+        if (string.IsNullOrWhiteSpace(titulo))
+        {
+            return "El title es obligatorio.";
+        }
+
+        return titulo.Length > LongitudMaximaTitulo
+            ? $"El title no puede tener más de {LongitudMaximaTitulo} caracteres."
+            : null;
+    }
 }

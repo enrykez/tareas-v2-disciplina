@@ -11,6 +11,6 @@ public sealed class Tarea
     public string? Descripcion { get; init; }
     public bool Completada { get; set; }
 
-    /// <summary>Fecha de creación en UTC.</summary>
+    /// <summary>Fecha de creación en UTC, con precisión de milisegundos.</summary>
     public DateTime CreadaEn { get; init; }
 }

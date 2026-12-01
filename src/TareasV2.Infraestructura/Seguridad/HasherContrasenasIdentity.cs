@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using TareasV2.Dominio.Abstracciones;
 
 namespace TareasV2.Infraestructura.Seguridad;
@@ -7,9 +8,13 @@ namespace TareasV2.Infraestructura.Seguridad;
 /// </summary>
 public sealed class HasherContrasenasIdentity : IHasherContrasenas
 {
+    // PasswordHasher no usa el usuario en su implementación por defecto; se pasa un objeto vacío.
+    private static readonly object UsuarioNoUsado = new();
+    private readonly PasswordHasher<object> _hasher = new();
+
     public string Hashear(string contrasena) =>
-        throw new NotImplementedException();
+        _hasher.HashPassword(UsuarioNoUsado, contrasena);
 
     public bool Verificar(string hash, string contrasena) =>
-        throw new NotImplementedException();
+        _hasher.VerifyHashedPassword(UsuarioNoUsado, hash, contrasena) != PasswordVerificationResult.Failed;
 }
